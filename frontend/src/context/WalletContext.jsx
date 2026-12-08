@@ -4,6 +4,7 @@ import { ethers } from "ethers";
 export const LOCAL_CHAIN_ID = 31337;
 export const LOCAL_CHAIN_ID_HEX = "0x7a69"; // 31337 in hexadecimal
 export const LOCAL_RPC_URL = "http://127.0.0.1:8545";
+const DISCONNECTED_STORAGE_KEY = "web3_lab_disconnected";
 
 /**
  * WalletContext manages MetaMask connection using ethers v6 BrowserProvider.
@@ -62,7 +63,7 @@ export function WalletProvider({ children }) {
       setChainId(numericChainId);
 
       if (accounts && accounts.length > 0) {
-        const activeSigner = await browserProvider.getSigner();
+        const activeSigner = await browserProvider.getSigner(accounts[0]);
         setAccount(ethers.getAddress(accounts[0]));
         setSigner(activeSigner);
       } else {
@@ -85,12 +86,30 @@ export function WalletProvider({ children }) {
   }, []);
 
   const connectWallet = useCallback(async () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem(DISCONNECTED_STORAGE_KEY);
+    }
     await syncWalletState(true);
   }, [syncWalletState]);
 
-  const disconnectWallet = useCallback(() => {
+  const disconnectWallet = useCallback(async () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(DISCONNECTED_STORAGE_KEY, "1");
+      if (window.ethereum) {
+        try {
+          await window.ethereum.request({
+            method: "wallet_revokePermissions",
+            params: [{ eth_accounts: {} }],
+          });
+        } catch {
+          // Older wallets without EIP-2255 fall back to local disconnect state
+        }
+      }
+    }
+    setProvider(null);
     setAccount(null);
     setSigner(null);
+    setChainId(null);
     setWalletError("");
   }, []);
 
@@ -140,14 +159,26 @@ export function WalletProvider({ children }) {
   useEffect(() => {
     if (typeof window === "undefined" || !window.ethereum) return;
 
-    syncWalletState(false);
+    if (!sessionStorage.getItem(DISCONNECTED_STORAGE_KEY)) {
+      syncWalletState(false);
+    }
 
-    const handleAccountsChanged = () => {
+    const handleAccountsChanged = (accounts) => {
+      if (
+        sessionStorage.getItem(DISCONNECTED_STORAGE_KEY) ||
+        !accounts ||
+        accounts.length === 0
+      ) {
+        setAccount(null);
+        setSigner(null);
+        return;
+      }
       syncWalletState(false);
       triggerBalanceRefresh();
     };
 
     const handleChainChanged = () => {
+      if (sessionStorage.getItem(DISCONNECTED_STORAGE_KEY)) return;
       syncWalletState(false);
       triggerBalanceRefresh();
     };
