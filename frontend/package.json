@@ -1,0 +1,26 @@
+{
+  "name": "web3-security-lab-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vite + React (JS) frontend for Web3 Security Lab",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --port=3000 --host=0.0.0.0"
+  },
+  "dependencies": {
+    "ethers": "6.17.0",
+    "react": "19.0.1",
+    "react-dom": "19.0.1",
+    "react-router-dom": "7.18.7",
+    "web3-security-lab": "file:.."
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.4.1",
+    "vite": "6.3.5"
+  },
+  "overrides": {
+    "ws": "8.23.1"
+  }
+}

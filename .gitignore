@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+# Educational exception for Lab 4's clearly fake key demo only
+!/demo-leaks/.env
+contracts-project/artifacts/
+contracts-project/cache/
+contracts-project/typechain-types/
+contracts-project/scripts/captured-permit.json
+
