@@ -26,10 +26,13 @@
 
 ### Install Dependencies
 
+Run one command from the repository root (works on Windows, macOS, and Linux):
+
 ```bash
-npm --prefix contracts-project install
-npm --prefix frontend install
+npm run setup
 ```
+
+*(This installs dependencies inside `/contracts-project` and `/frontend` — do not run a bare `npm install` or `pnpm install` at the root.)*
 
 ### Start the Local Sandbox (3 Terminals)
 
