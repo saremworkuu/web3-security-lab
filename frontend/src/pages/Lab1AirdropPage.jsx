@@ -142,9 +142,21 @@ export default function Lab1AirdropPage() {
     }
   }
 
+  const isWindows =
+    typeof navigator !== "undefined" &&
+    /win/i.test(navigator.userAgent || "");
+
   const victimCommandHint = account
-    ? `VICTIM_ADDRESS=${account} npx hardhat run scripts/attacker-drain.js --network localhost`
+    ? isWindows
+      ? `$env:VICTIM_ADDRESS="${account}"\nnpx hardhat run scripts/attacker-drain.js --network localhost`
+      : `VICTIM_ADDRESS=${account} npx hardhat run scripts/attacker-drain.js --network localhost`
     : `npx hardhat run scripts/attacker-drain.js --network localhost`;
+
+  const altCommandHint = account
+    ? isWindows
+      ? `VICTIM_ADDRESS=${account} npx hardhat run scripts/attacker-drain.js --network localhost`
+      : `$env:VICTIM_ADDRESS="${account}"\nnpx hardhat run scripts/attacker-drain.js --network localhost`
+    : null;
 
   return (
     <div className="page-stack">
@@ -427,11 +439,18 @@ export default function Lab1AirdropPage() {
             </p>
             <p>
               To simulate Hardhat Account #1 calling{" "}
-              <code>ToyDrainer.pullFunds()</code> locally, run:
+              <code>ToyDrainer.pullFunds()</code> locally (
+              {isWindows ? "Windows PowerShell" : "macOS / Linux"}), run:
             </p>
             <pre className="code-block">
               <code>{`cd contracts-project\n${victimCommandHint}`}</code>
             </pre>
+            {altCommandHint && (
+              <p>
+                On {isWindows ? "macOS / Linux" : "Windows PowerShell"}:{" "}
+                <code>{altCommandHint}</code>
+              </p>
+            )}
             <p>
               After clicking <strong>Take back permission</strong> (which calls{" "}
               <code>approve(spender, 0)</code>), the script reverts with{" "}

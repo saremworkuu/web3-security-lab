@@ -56,6 +56,7 @@ export default function Lab2PermitPage() {
 
   const [isSigning, setIsSigning] = useState(false);
   const [capturedPermit, setCapturedPermit] = useState(null);
+  const [inboxSaved, setInboxSaved] = useState(false);
   const [inboxSaveNote, setInboxSaveNote] = useState("");
   const [fixedSignedPermit, setFixedSignedPermit] = useState(null);
   const [copiedFlag, setCopiedFlag] = useState(false);
@@ -118,6 +119,7 @@ export default function Lab2PermitPage() {
     setIsSigning(true);
     setErrorMessage("");
     setCapturedPermit(null);
+    setInboxSaved(false);
     setInboxSaveNote("");
     setCopiedFlag(false);
 
@@ -171,11 +173,14 @@ export default function Lab2PermitPage() {
           body: JSON.stringify(captured),
         });
         if (res.ok) {
+          setInboxSaved(true);
           setInboxSaveNote("Saved to your computer for the demo test.");
         } else {
+          setInboxSaved(false);
           setInboxSaveNote("Shown in the box below for the demo test.");
         }
       } catch {
+        setInboxSaved(false);
         setInboxSaveNote("Shown in the box below for the demo test.");
       }
     } catch (err) {
@@ -255,9 +260,15 @@ export default function Lab2PermitPage() {
 
   async function handleCopyPermitCommand() {
     if (!capturedPermit) return;
-    const cmd = `PERMIT_JSON='${JSON.stringify(
-      capturedPermit
-    )}' npx hardhat run scripts/attacker-permit.js --network localhost`;
+    const isWindows =
+      typeof navigator !== "undefined" &&
+      /win/i.test(navigator.userAgent || "");
+    const permitJson = JSON.stringify(capturedPermit);
+    const cmd = inboxSaved
+      ? "npx hardhat run scripts/attacker-permit.js --network localhost"
+      : isWindows
+      ? `$env:PERMIT_JSON='${permitJson}'; npx hardhat run scripts/attacker-permit.js --network localhost`
+      : `PERMIT_JSON='${permitJson}' npx hardhat run scripts/attacker-permit.js --network localhost`;
     try {
       await navigator.clipboard.writeText(cmd);
       setCopiedFlag(true);
